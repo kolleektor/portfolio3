@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080b0a">
+  <meta name="description" content="AIM//TRAINER — минималистичный тренажёр реакции и точности кликов. Выберите размер мишеней и длительность раунда, бейте по целям и следите за точностью и временем реакции.">
+  <title>AIM//TRAINER — тренажёр реакции и точности</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c8ff3d'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='%23070c08' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23070c08'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- Иконки -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M12 7.5V12l3.1 1.9"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="7.5"/>
+      <circle cx="12" cy="12" r="2.6"/>
+      <path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/>
+    </symbol>
+    <symbol id="i-accuracy" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/>
+      <circle cx="12" cy="12" r="4.2"/>
+      <path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/>
+    </symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24">
+      <path d="M13.2 2.5 5.4 13.2h5.7l-1 8.3 8.5-11.2h-6l.6-7.8Z"/>
+    </symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M7.5 4h9v4.7a4.5 4.5 0 0 1-9 0V4Z"/>
+      <path d="M7.5 6H4.2v1.4a3.4 3.4 0 0 0 3.4 3.4M16.5 6h3.3v1.4a3.4 3.4 0 0 1-3.4 3.4M12 13.2v4.3M8 20.5h8M9.3 17.5h5.4v3H9.3z"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="m12 3 2.2 5.9L20 11l-5.8 2.1L12 19l-2.2-5.9L4 11l5.8-2.1L12 3Z"/>
+    </symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2l4.3-3.5v12l-4.3-3.5H4v-5Z"/>
+      <path d="M15 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.8 7.8 0 0 1 0 10.8"/>
+    </symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2l4.3-3.5v12l-4.3-3.5H4v-5Z"/>
+      <path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 12a8 8 0 1 1-2.35-5.65"/>
+      <path d="M20 4.5V10h-5.5"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path d="M4 7h9.5M18.5 7H20M4 17h1.5M10.5 17H20"/>
+      <circle cx="16" cy="7" r="2.3"/>
+      <circle cx="8" cy="17" r="2.3"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+
+    <header class="topbar">
+      <div class="brand" aria-label="AIM Trainer">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="9.5"/>
+            <circle cx="16" cy="16" r="2.8" class="brand__dot"/>
+            <path d="M16 2.5v6M16 23.5v6M2.5 16h6M23.5 16h6"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">AIM<span>//</span>TRAINER</span>
+          <span class="brand__tag">reaction &amp; precision lab</span>
+        </span>
+      </div>
+
+      <div class="topbar__right">
+        <span class="topbar__tip">
+          <span class="topbar__tip-dot" aria-hidden="true"></span>
+          Мышь или касание
+        </span>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Звук" title="Звук включён">
+          <svg class="icon icon--sound-on" aria-hidden="true"><use href="#i-volume"></use></svg>
+          <svg class="icon icon--sound-off" aria-hidden="true"><use href="#i-mute"></use></svg>
+          <span class="sound-toggle__label" id="soundLabel">Звук</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- Статистика в реальном времени -->
+      <section class="stats" aria-label="Статистика раунда">
+        <article class="stat stat--time">
+          <div class="stat__top">
+            <span class="stat__label">Время</span>
+            <svg class="icon stat__icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+          </div>
+          <div class="stat__value-row">
+            <span class="stat__value" id="statTime">30.0</span>
+            <span class="stat__unit">сек</span>
+          </div>
+          <div class="stat__bar" aria-hidden="true"><span class="stat__bar-fill" id="timeBar"></span></div>
+        </article>
+
+        <article class="stat stat--hits">
+          <div class="stat__top">
+            <span class="stat__label">Попадания</span>
+            <svg class="icon stat__icon" aria-hidden="true"><use href="#i-target"></use></svg>
+          </div>
+          <div class="stat__value-row">
+            <span class="stat__value" id="statHits">00</span>
+          </div>
+        </article>
+
+        <article class="stat stat--accuracy">
+          <div class="stat__top">
+            <span class="stat__label">Точность</span>
+            <svg class="icon stat__icon" aria-hidden="true"><use href="#i-accuracy"></use></svg>
+          </div>
+          <div class="stat__value-row">
+            <span class="stat__value is-empty" id="statAccuracy">—</span>
+            <span class="stat__unit" id="statAccuracyUnit" hidden>%</span>
+          </div>
+        </article>
+
+        <article class="stat stat--reaction">
+          <div class="stat__top">
+            <span class="stat__label">Реакция</span>
+            <svg class="icon stat__icon" aria-hidden="true"><use href="#i-bolt"></use></svg>
+          </div>
+          <div class="stat__value-row">
+            <span class="stat__value is-empty" id="statReaction">—</span>
+            <span class="stat__unit" id="statReactionUnit" hidden>мс</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="stage" aria-label="Игровое поле">
+        <div class="stage__meta">
+          <div class="stage__chips" aria-label="Параметры текущего режима">
+            <span class="chip">
+              <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+              <span id="modeSize">Средние мишени</span>
+            </span>
+            <span class="chip">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+              <span id="modeTime">30 секунд</span>
+            </span>
+          </div>
+          <div class="stage__status" id="stageStatus" data-state="idle" role="status" aria-live="polite">
+            <span class="stage__status-dot" aria-hidden="true"></span>
+            <span id="stageStatusText">Ожидание старта</span>
+          </div>
+        </div>
+
+        <div class="arena" id="arena" data-state="idle" tabindex="-1" aria-label="Игровое поле: нажимайте на появляющиеся мишени">
+          <div class="arena__bg" aria-hidden="true">
+            <span class="arena__reticle"></span>
+            <i class="arena__corner arena__corner--tl"></i>
+            <i class="arena__corner arena__corner--tr"></i>
+            <i class="arena__corner arena__corner--bl"></i>
+            <i class="arena__corner arena__corner--br"></i>
+            <span class="arena__coords arena__coords--top">SECTOR 01 · LIVE FIELD</span>
+            <span class="arena__coords arena__coords--bottom">AIM // FIRE // REPEAT</span>
+          </div>
+
+          <div class="target-layer" id="targetLayer" aria-hidden="true"></div>
+          <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+          <!-- Стартовый экран с настройками -->
+          <section class="overlay start-overlay" id="startScreen" aria-labelledby="heroTitle">
+            <div class="start-overlay__intro">
+              <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>Тренажёр реакции</p>
+              <h1 class="hero-title" id="heroTitle">Бей точно.<br><span class="hero-title__accent">Реагируй быстрее.</span></h1>
+              <p class="hero-lead">Мишени вспыхивают в случайных точках поля. Каждый клик внутри рамки идёт в статистику: попадай в цель, сокращай время реакции и бей личный рекорд.</p>
+              <div class="hero-tips" aria-label="Возможности тренажёра">
+                <span class="hero-tip"><i aria-hidden="true"></i>Мышь или тач</span>
+                <span class="hero-tip"><i aria-hidden="true"></i>Звук попадания</span>
+                <span class="hero-tip"><i aria-hidden="true"></i>Рекорд в браузере</span>
+              </div>
+            </div>
+
+            <div class="setup-card">
+              <div class="setup-card__head">
+                <span class="setup-card__title">Настройки раунда</span>
+                <span class="setup-card__badge">перед стартом</span>
+              </div>
+
+              <div class="setting">
+                <div class="setting__head">
+                  <span class="setting__label" id="sizeLabel">Размер мишеней</span>
+                  <span class="setting__value" id="difficultySummary">Средние</span>
+                </div>
+                <div class="options options--size" role="group" aria-labelledby="sizeLabel">
+                  <button class="option option--size" type="button" data-difficulty="large" aria-pressed="false">
+                    <span class="option__preview option__preview--large" aria-hidden="true"></span>
+                    <span class="option__name">Крупные</span>
+                    <span class="option__hint">Легко</span>
+                  </button>
+                  <button class="option option--size" type="button" data-difficulty="medium" aria-pressed="false">
+                    <span class="option__preview option__preview--medium" aria-hidden="true"></span>
+                    <span class="option__name">Средние</span>
+                    <span class="option__hint">Баланс</span>
+                  </button>
+                  <button class="option option--size" type="button" data-difficulty="small" aria-pressed="false">
+                    <span class="option__preview option__preview--small" aria-hidden="true"></span>
+                    <span class="option__name">Мелкие</span>
+                    <span class="option__hint">Сложно</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="setting">
+                <div class="setting__head">
+                  <span class="setting__label" id="timeLabel">Время раунда</span>
+                  <span class="setting__value" id="durationSummary">30 секунд</span>
+                </div>
+                <div class="options options--time" role="group" aria-labelledby="timeLabel">
+                  <button class="option option--time" type="button" data-duration="15" aria-pressed="false">
+                    <span class="option__time">15 <small>сек</small></span>
+                    <span class="option__hint">Спринт</span>
+                  </button>
+                  <button class="option option--time" type="button" data-duration="30" aria-pressed="false">
+                    <span class="option__time">30 <small>сек</small></span>
+                    <span class="option__hint">Стандарт</span>
+                  </button>
+                  <button class="option option--time" type="button" data-duration="60" aria-pressed="false">
+                    <span class="option__time">60 <small>сек</small></span>
+                    <span class="option__hint">Марафон</span>
+                  </button>
+                </div>
+              </div>
+
+              <button class="start-btn" id="startBtn" type="button">
+                <span class="start-btn__text">
+                  <span class="start-btn__label">Старт</span>
+                  <span class="start-btn__sub">запустить раунд</span>
+                </span>
+                <span class="start-btn__icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-arrow"></use></svg>
+                </span>
+              </button>
+
+              <div class="record-preview" aria-live="polite">
+                <span class="record-preview__icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-trophy"></use></svg>
+                </span>
+                <span class="record-preview__text">
+                  <span class="record-preview__label">Личный рекорд</span>
+                  <span class="record-preview__mode" id="recordPreviewMode">Средние · 30 сек</span>
+                </span>
+                <span class="record-preview__score">
+                  <strong id="recordPreviewScore">—</strong>
+                  <small id="recordPreviewUnit" hidden>попаданий</small>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Экран результатов -->
+          <section class="overlay result-overlay" id="resultScreen" role="dialog" aria-modal="false" aria-labelledby="resultTitle" hidden>
+            <div class="result-card">
+              <header class="result-card__head">
+                <div>
+                  <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>Раунд завершён</p>
+                  <h2 class="result-title" id="resultTitle">Отличный темп!</h2>
+                </div>
+                <span class="record-badge" id="newRecordBadge" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg>
+                  Новый рекорд
+                </span>
+              </header>
+
+              <div class="result-hero">
+                <div class="result-score">
+                  <span class="result-score__value" id="resultHits">0</span>
+                  <span class="result-score__label" id="resultHitsLabel">попаданий</span>
+                </div>
+                <div class="accuracy-ring" id="accuracyRing" style="--accuracy: 0">
+                  <div class="accuracy-ring__inner">
+                    <span class="accuracy-ring__value" id="resultAccuracy">0%</span>
+                    <span class="accuracy-ring__label">точность</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="result-metrics">
+                <div class="result-metric">
+                  <span class="result-metric__label">Промахи</span>
+                  <span class="result-metric__value" id="resultMisses">0</span>
+                </div>
+                <div class="result-metric">
+                  <span class="result-metric__label">Средняя реакция</span>
+                  <span class="result-metric__value" id="resultReaction">—</span>
+                </div>
+                <div class="result-metric">
+                  <span class="result-metric__label">Всего кликов</span>
+                  <span class="result-metric__value" id="resultClicks">0</span>
+                </div>
+              </div>
+
+              <div class="best-card" id="bestCard">
+                <span class="best-card__icon" aria-hidden="true">
+                  <svg class="icon"><use href="#i-trophy"></use></svg>
+                </span>
+                <div class="best-card__main">
+                  <span class="best-card__label" id="resultBestLabel">Личный рекорд</span>
+                  <span class="best-card__mode" id="resultBestMode">Средние · 30 сек</span>
+                </div>
+                <div class="best-card__score">
+                  <span class="best-card__hits"><strong id="resultBestHits">0</strong><small id="resultBestHitsLabel">попаданий</small></span>
+                  <span class="best-card__detail" id="resultBestDetail">0% · — мс</span>
+                </div>
+              </div>
+
+              <div class="result-actions">
+                <button class="btn btn--primary" id="replayBtn" type="button">
+                  <span>Сыграть ещё</span>
+                  <span class="btn__icon" aria-hidden="true">
+                    <svg class="icon"><use href="#i-refresh"></use></svg>
+                  </span>
+                </button>
+                <button class="btn btn--ghost" id="settingsBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg>
+                  <span>Настройки</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <noscript>
+            <p class="noscript">Для запуска тренажёра включите JavaScript в браузере.</p>
+          </noscript>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer__item"><kbd>ЛКМ</kbd> / <kbd>Тап</kbd> — выстрел по мишени</span>
+      <span class="footer__item footer__item--muted">Промах внутри рамки снижает точность</span>
+      <span class="footer__item footer__item--right">Рекорды хранятся локально</span>
+    </footer>
+  </div>
+</body>
+</html>
